@@ -29,7 +29,7 @@ Ready means it prints `run:`, `toplevel:`, `home:` and a `status:` line:
 - `identical to running system`: your edits change nothing. This is wrong if you expected a change.
 - `differs from running system`: expected after an edit. The closure diff follows. It is empty for config-only edits, because only package versions show up there.
 
-Teardown: none. Built store paths aren't GC roots and get collected by the weekly `nix.gc`.
+Teardown: none. Built store paths aren't GC roots and get collected by the weekly store cleanup.
 
 ## Doctor
 
@@ -53,10 +53,10 @@ After `$V build`, every command reads that run:
 | Read any evaluated option | `$V eval home-manager.users.moka.programs.opencode.settings` |
 | Read a NixOS option | `$V eval services.pipewire.extraConfig.pipewire` |
 | Reduce a value before printing | `$V eval boot.initrd.luks.devices builtins.attrNames` (second arg is `--apply`; use it for attrsets that fail to evaluate whole, e.g. `$V eval swapDevices 'map (d: d.device)'`) |
-| Validate Hyprland config | `$V hypr-check` (runs the built Hyprland's `--verify-config`; exit 1 on errors) |
+| Validate Hyprland config | `$V hypr-check` (runs the built Hyprland's `--verify-config`; prints `config ok`, or the Lua error and exit 1) |
 | Check formatting | `nix fmt -- --check <file.nix>` (alejandra) |
 
-Paths for `file`/`diff-live`/`ls` are relative to `$HOME`. User systemd units live at `.config/systemd/user/<name>.service|.timer`. Hermes profile files (`services.hermes-agent.hermesHomeFiles`) don't appear in home files. Read them with `$V eval home-manager.users.moka.services.hermes-agent.hermesHomeFiles`, or build one attribute.
+Paths for `file`/`diff-live`/`ls` are relative to `$HOME`. User systemd units live at `.config/systemd/user/<name>.service|.timer`. Files that activation writes don't appear in home files: `~/.hermes/config.yaml` is one. Read its Nix side with `$V eval home-manager.users.moka.services.hermes-agent.settings`.
 
 ## Evidence
 
@@ -71,8 +71,8 @@ Proof standard:
 - Show the **diff against live** (`diff-live`) or the evaluated option value, not just "it built". A successful build only proves the Nix is valid.
 - For a unit or timer, show the built unit file with the expected `ExecStart`/`OnCalendar`.
 - For a Hyprland edit, also pass `hypr-check`.
-- Behavior that only exists after activation, like a keybind firing, a service running, or a timer firing, is out of reach without switching. Report it as **not verified: needs `sudo nixos-rebuild switch --flake .#nixos`** and let the user switch. Never run `switch`, `boot`, `test`, `dry-activate`, `home-manager switch`, or the `update` zsh alias yourself.
-- Never `systemctl --user start` the hermes units to "test" them. They call paid/free model APIs, write to the user's vault, and post to Discord.
+- Behavior that only exists after activation, like a keybind firing, a service running, or a timer firing, is out of reach without switching. Report it as **not verified: needs `sudo nixos-rebuild switch --flake .#nixos`** and let the user switch. Never run `switch`, `boot`, `test`, `dry-activate`, `home-manager switch`, `nh os switch`, or the `update` zsh alias yourself.
+- Never test by running `hermes` on the real `~/.hermes`, starting one of its units, or running `pi`. They call paid model APIs and write to the user's memory stores. Use the test suites and scratch homes in the feature files.
 
 ## Cleanup
 
