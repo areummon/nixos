@@ -22,7 +22,15 @@
     fsType = "ext4";
   };
 
-  boot.initrd.luks.devices."luks-b3493d53-e3a1-4ea8-b90c-4795e886b32d".device = "/dev/disk/by-uuid/b3493d53-e3a1-4ea8-b90c-4795e886b32d";
+  # allowDiscards lets fstrim reach the SSD through LUKS
+  boot.initrd.luks.devices."luks-b3493d53-e3a1-4ea8-b90c-4795e886b32d" = {
+    device = "/dev/disk/by-uuid/b3493d53-e3a1-4ea8-b90c-4795e886b32d";
+    allowDiscards = true;
+  };
+  boot.initrd.luks.devices."luks-2a23b25c-f966-49a7-bd0b-fd56274e81f7" = {
+    device = "/dev/disk/by-uuid/2a23b25c-f966-49a7-bd0b-fd56274e81f7";
+    allowDiscards = true;
+  };
 
   fileSystems."/boot" = {
     device = "/dev/disk/by-uuid/4C70-14AF";
@@ -31,7 +39,7 @@
   };
 
   swapDevices = [
-    {device = "/dev/disk/by-uuid/167002da-7eba-44fc-aaf0-1323ebff8f46";}
+    {device = "/dev/mapper/luks-2a23b25c-f966-49a7-bd0b-fd56274e81f7";}
   ];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking

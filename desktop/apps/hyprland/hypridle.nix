@@ -32,9 +32,10 @@
           on-resume = "hyprctl dispatch dpms on";
         }
         {
-          # 30 mins
+          # 30 mins; waits while a coding agent is working (nixos/agent-awake.nix)
           timeout = 1800;
-          on-timeout = "systemctl suspend";
+          on-timeout = "systemctl --user start idle-suspend.service";
+          on-resume = "systemctl --user stop idle-suspend.service";
         }
       ];
     };

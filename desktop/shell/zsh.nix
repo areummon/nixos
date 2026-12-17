@@ -10,7 +10,7 @@
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
     shellAliases = {
-      update = "sudo nixos-rebuild switch";
+      update = "nh os switch";
       sd = "cd ~ && cd \$(fd --type d | fzf)";
     };
     history = {

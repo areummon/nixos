@@ -5,6 +5,7 @@
     ./hyprland
     ./wofi/wofi.nix
     ./neovim/neovim.nix
+    ./zellij/zellij.nix
     ./fd/fd.nix
     ./vscode/vscode.nix
     ./mpv/mpv.nix

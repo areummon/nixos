@@ -1,9 +1,4 @@
-{
-  pkgs,
-  lib,
-  config,
-  ...
-}: {
+{pkgs, ...}: {
   programs.neovim = {
     enable = true;
     package = pkgs.neovim-unwrapped;
@@ -12,49 +7,67 @@
     withRuby = false;
     withPython3 = false;
     plugins = with pkgs.vimPlugins; [
-      nvim-autopairs
-      lualine-nvim
+      LazyVim
       everforest
-      vimtex
-      trouble-nvim
-      indent-blankline-nvim
-      mini-icons
-      mini-files
-      plenary-nvim
-      nvim-web-devicons
-      telescope-nvim
-      telescope-fzf-native-nvim
-      # Treesitter
-      nvim-treesitter
-      nvim-treesitter-parsers.rust
-      nvim-treesitter-parsers.python
-      nvim-treesitter-parsers.c
-      nvim-treesitter-parsers.haskell
-      nvim-treesitter-parsers.zig
-      # lsp
-      nvim-lspconfig
-      # cmp
-      nvim-cmp
-      cmp-nvim-lsp
-      cmp_luasnip
-      luasnip
     ];
-    extraPackages = [
-      pkgs.ripgrep
-      pkgs.tinymist
+    extraPackages = with pkgs; [
+      ripgrep
+      gcc
+      tree-sitter
+      tinymist
+      lua-language-server
+      nixd
+      basedpyright
+      # LazyVim's default formatters for Lua and shell (mason is disabled)
+      stylua
+      shfmt
     ];
-    initLua =
-      builtins.readFile ./init.lua
-      + ''
-        vim.opt.runtimepath:append("${./.}")
-      '';
+    initLua = ''
+      vim.opt.rtp:prepend("${pkgs.vimPlugins.lazy-nvim}")
+
+      require("lazy").setup({
+        lockfile = vim.fn.stdpath("data") .. "/lazy-lock.json",
+        spec = {
+          { "LazyVim/LazyVim", dir = "${pkgs.vimPlugins.LazyVim}", import = "lazyvim.plugins" },
+          {
+            "sainnhe/everforest",
+            dir = "${pkgs.vimPlugins.everforest}",
+            lazy = false,
+            priority = 1000,
+            config = function()
+              vim.g.everforest_background = "hard"
+              vim.g.everforest_enable_italic = 1
+              vim.g.everforest_transparent_background = 2
+            end,
+          },
+          { "LazyVim/LazyVim", opts = { colorscheme = "everforest" } },
+          { import = "plugins" },
+        },
+        defaults = {
+          lazy = false,
+          version = false,
+        },
+        install = { colorscheme = { "everforest", "habamax" } },
+        checker = {
+          enabled = true,
+          notify = false,
+        },
+        performance = {
+          rtp = {
+            disabled_plugins = {
+              "gzip",
+              "tarPlugin",
+              "tohtml",
+              "tutor",
+              "zipPlugin",
+            },
+          },
+        },
+      })
+    '';
   };
   xdg.configFile."nvim/lua" = {
     source = ./lua;
-    recursive = true;
-  };
-  xdg.configFile."nvim/LuaSnip" = {
-    source = ./LuaSnip;
     recursive = true;
   };
 }

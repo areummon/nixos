@@ -24,9 +24,8 @@
     } > $out/bin/python3
     chmod +x $out/bin/python3
   '';
-  hermesPackage = hermes.overrideAttrs (old: {
-    passthru = old.passthru // {inherit hermesVenv;};
-  });
+  # The llm-agents wrapper throws on overrideAttrs, so attach it directly
+  hermesPackage = hermes // {inherit hermesVenv;};
 
   # 2. A desktop package that takes the launcher environment (HERMES_HOME of
   # the service) through `.override {extraEnv, extraRun}`.
@@ -64,10 +63,8 @@ in {
   services.hermes-agent = {
     enable = true;
     package = hermesPackage;
-    gateway.enable = true;
     environmentFiles = [
       "${config.home.homeDirectory}/.secrets/openrouter.env"
-      "${config.home.homeDirectory}/.secrets/discord.env"
     ];
     settings = {
       model.default = "claude-opus-5-5";
@@ -90,12 +87,6 @@ in {
       # Local agent-browser instead of paid Browser Use cloud/CLI.
       browser.cloud_provider = "local";
       browser.backend = "local";
-      discord = {
-        require_mention = true;
-        auto_thread = true;
-        reactions = true;
-        history_backfill = true;
-      };
       approvals = {
         mode = "smart";
         cron_mode = "deny";
@@ -123,24 +114,4 @@ in {
   # Not services.hermes-agent.extraPlugins: it links plugins as nix-managed-<name>, and a
   # memory provider's directory name is its memory.provider name.
   home.file."${config.services.hermes-agent.hermesHome}/plugins/optmem".source = ./hermes-plugins/optmem;
-
-  systemd.user.services.hermes-agent.Service = {
-    Environment = lib.mkForce [
-      "HERMES_HOME=${config.home.homeDirectory}/.hermes"
-      "HERMES_MANAGED=home-manager"
-      "OBSIDIAN_VAULT_PATH=${config.home.homeDirectory}/Documents/study_vault"
-      "AGENT_BROWSER_EXECUTABLE_PATH=${chromiumPath}"
-      "PATH=/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/wrappers/bin"
-    ];
-    PrivateTmp = true;
-    Delegate = true;
-    ProtectSystem = "full";
-    ProtectKernelTunables = true;
-    ProtectKernelModules = true;
-    ProtectKernelLogs = true;
-    ProtectControlGroups = true;
-    ProtectHostname = true;
-    LockPersonality = true;
-    RestrictAddressFamilies = ["AF_UNIX" "AF_INET" "AF_INET6"];
-  };
 }
