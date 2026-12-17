@@ -103,8 +103,9 @@ in {
               default = "";
             };
             persistent-workspaces."*" = 5;
-            on-scroll-up = "hyprctl dispatch workspace +1";
-            on-scroll-down = "hyprctl dispatch workspace -1";
+            # Lua dispatchers, the same as SUPER+scroll in hyprland.nix
+            on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({workspace = \"e+1\"})'";
+            on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({workspace = \"e-1\"})'";
             cursor = true;
           };
 

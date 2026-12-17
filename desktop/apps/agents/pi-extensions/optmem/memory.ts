@@ -193,6 +193,8 @@ export class OptMem {
 
   // Resolves to the message's id once it is in the log.
   async log(kind: Kind, text: string, source?: string): Promise<number | undefined> {
+    // Only the lock holder writes: another writer's ids would replace these on load.
+    if (!this.lock) return undefined;
     text = redact(String(text ?? "")).trim();
     if (!text) return undefined;
     return this.enqueue(async () => {
@@ -210,6 +212,7 @@ export class OptMem {
   // §10: persist after each turn. Only the append-only log and tree are
   // history; the lock, snapshots, exports and HTML stay out of the repo.
   commit(): Promise<void> {
+    if (!this.lock) return this.commits;
     const git = (...args: string[]) => promisify(execFile)("git", ["-C", this.cfg.memoryDir, "-c", "user.name=optmem", "-c", "user.email=optmem@localhost", ...args]);
     this.commits = this.commits.then(async () => {
       await git("init", "-q");

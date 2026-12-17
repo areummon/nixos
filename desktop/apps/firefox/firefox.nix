@@ -115,7 +115,20 @@
     };
   };
 
+  # Home Manager owns ~/.config/mimeapps.list, so every default lives here; without
+  # an entry, http/https fall to whichever app registered last (the Brave flatpak).
+  # Apps that run `xdg-mime default` replace the link with a file; force lets the
+  # next switch put it back instead of failing.
+  xdg.mimeApps.enable = true;
+  xdg.mimeApps.associations.added = {
+    "image/png" = ["org.gnome.gThumb.desktop"];
+    "image/jpeg" = ["org.gnome.gThumb.desktop"];
+  };
+  xdg.configFile."mimeapps.list".force = true;
   xdg.mimeApps.defaultApplications = {
+    "image/png" = ["org.gnome.gThumb.desktop"];
+    "image/jpeg" = ["org.gnome.gThumb.desktop"];
+    "x-scheme-handler/claude-cli" = ["claude-code-url-handler.desktop"];
     "text/html" = ["firefox.desktop"];
     "text/xml" = ["firefox.desktop"];
     "x-scheme-handler/http" = ["firefox.desktop"];
