@@ -10,7 +10,18 @@
   # Network remains available because OpenCode needs to call model APIs.
   #
   # Usage:  cd ~/some/project && opencode-sandboxed
+  #
+  # $PWD is bound over the tmpfs home, so starting in $HOME or above it would
+  # mount the real home (~/.ssh, ~/.secrets) read-write: refuse.
   opencode-sandboxed = pkgs.writeShellScriptBin "opencode-sandboxed" ''
+    here=$(pwd -P)
+    home=$(cd "$HOME" && pwd -P)
+    case "$home/" in
+      "$here"/* | "''${here%/}/"*)
+        echo "opencode-sandboxed: $here is your home or above it, which would expose the whole home; cd into a project first" >&2
+        exit 1
+        ;;
+    esac
     exec ${pkgs.bubblewrap}/bin/bwrap \
       --die-with-parent \
       --new-session \

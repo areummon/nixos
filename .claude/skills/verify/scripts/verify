@@ -113,7 +113,10 @@ case "$cmd" in
     hypr="$(cat "$run/toplevel.path")/sw/bin/Hyprland"
     conf="$(cat "$run/home-files.path")/.config/hypr/hyprland.lua"
     timeout 30 "$hypr" --verify-config -c "$conf" >"$run/hypr-check.txt" 2>&1 && rc=0 || rc=$?
-    tail -5 "$run/hypr-check.txt"
+    # Hyprland logs teardown after the verdict, so print from the verdict on;
+    # a crash leaves none, and then the end of the log is all there is
+    verdict=$(sed -n '/Config parsing result/,$p' "$run/hypr-check.txt" | grep -v -e DEBUG -e '^$' || true)
+    if [ -n "$verdict" ]; then echo "$verdict"; else tail -5 "$run/hypr-check.txt"; fi
     exit "$rc"
     ;;
   run) run_dir ;;

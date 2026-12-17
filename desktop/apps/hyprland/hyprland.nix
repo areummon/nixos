@@ -8,7 +8,9 @@
   wayland.windowManager.hyprland = {
     enable = true;
     systemd.enable = false;
-    # Same portal build as programs.hyprland.portalPackage in the NixOS config
+    # Same builds as programs.hyprland in the NixOS config; Home Manager's
+    # module would otherwise default to nixpkgs' Hyprland
+    package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
     portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
     xwayland.enable = true;
     settings = {};
@@ -75,7 +77,7 @@
               rounding = 12,
               rounding_power = 2.5, -- slightly smoother than a circular corner
 
-              active_opacity = 0.80,
+              active_opacity = 1.0, -- focused window stays crisp; unfocused stay glassy
               inactive_opacity = 0.80,
 
               -- Soft shadow, lighter on unfocused windows, dropped a few px
@@ -100,6 +102,7 @@
                   vibrancy = 0.1696,
                   popups = true,
                   new_optimizations = true,
+                  xray = true, -- blur only the wallpaper, not windows stacked behind
                   ignore_opacity = true,
               },
           },
@@ -130,7 +133,6 @@
               disable_hyprland_logo = true,
               disable_splash_rendering = false,
               mouse_move_enables_dpms = false,
-              vrr = 1,
           },
       })
 

@@ -4,7 +4,8 @@
   config,
   ...
 }: let
-  # nixpkgs Chromium for agent-browser (its own download fails on NixOS).
+  # nixpkgs Chromium for Hermes's browser_exec and the agent-browser CLI; both
+  # would otherwise download a build that fails on NixOS.
   chromiumPath = "${pkgs.chromium}/bin/chromium";
 
   # Hermes comes prebuilt from llm-agents (cache.numtide.com); the hermes-agent
@@ -24,9 +25,8 @@
     } > $out/bin/python3
     chmod +x $out/bin/python3
   '';
-  hermesPackage = hermes.overrideAttrs (old: {
-    passthru = old.passthru // {inherit hermesVenv;};
-  });
+  # The llm-agents wrapper throws on overrideAttrs, so attach it directly
+  hermesPackage = hermes // {inherit hermesVenv;};
 
   # 2. A desktop package that takes the launcher environment (HERMES_HOME of
   # the service) through `.override {extraEnv, extraRun}`.
@@ -57,17 +57,15 @@ in {
     };
   };
 
-  # Local browser automation for Hermes's browser_* tools.
+  # The agent-browser CLI; Hermes itself reads browser.executable_path below.
   home.packages = [pkgs.agent-browser pkgs.chromium];
   home.sessionVariables.AGENT_BROWSER_EXECUTABLE_PATH = chromiumPath;
 
   services.hermes-agent = {
     enable = true;
     package = hermesPackage;
-    gateway.enable = true;
     environmentFiles = [
       "${config.home.homeDirectory}/.secrets/openrouter.env"
-      "${config.home.homeDirectory}/.secrets/discord.env"
     ];
     settings = {
       model.default = "claude-opus-5-5";
@@ -75,8 +73,8 @@ in {
       # One chat that never ends (hermes-plugins/optmem), next to the built-in MEMORY.md / USER.md.
       memory.provider = "optmem";
       memory.optmem.compactor_model = "claude-haiku-5-5";
-      # The view (up to 128 KB) arrives as the memory prefetch. Above this cap Hermes swaps
-      # a prefetch for a 1 KB preview (default 10,000 chars).
+      # The view (up to 128 KB) arrives as the memory prefetch. Hermes swaps a prefetch
+      # over 10x this cap for a 1 KB preview; optmem warns below 160,000.
       hooks.output_spill.max_chars = 200000;
       terminal.backend = "local";
       # Nous Portal tools; "" = inherit web.backend ("nous" there fails).
@@ -87,15 +85,10 @@ in {
       };
       image_gen.provider = "nous";
       tts.provider = "nous";
-      # Local agent-browser instead of paid Browser Use cloud/CLI.
+      # A local Chromium instead of paid Browser Use cloud. Hermes finds it only through
+      # executable_path: lazy installs are off, and it ignores AGENT_BROWSER_*.
       browser.cloud_provider = "local";
-      browser.backend = "local";
-      discord = {
-        require_mention = true;
-        auto_thread = true;
-        reactions = true;
-        history_backfill = true;
-      };
+      browser.executable_path = chromiumPath;
       approvals = {
         mode = "smart";
         cron_mode = "deny";
@@ -123,24 +116,4 @@ in {
   # Not services.hermes-agent.extraPlugins: it links plugins as nix-managed-<name>, and a
   # memory provider's directory name is its memory.provider name.
   home.file."${config.services.hermes-agent.hermesHome}/plugins/optmem".source = ./hermes-plugins/optmem;
-
-  systemd.user.services.hermes-agent.Service = {
-    Environment = lib.mkForce [
-      "HERMES_HOME=${config.home.homeDirectory}/.hermes"
-      "HERMES_MANAGED=home-manager"
-      "OBSIDIAN_VAULT_PATH=${config.home.homeDirectory}/Documents/study_vault"
-      "AGENT_BROWSER_EXECUTABLE_PATH=${chromiumPath}"
-      "PATH=/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/wrappers/bin"
-    ];
-    PrivateTmp = true;
-    Delegate = true;
-    ProtectSystem = "full";
-    ProtectKernelTunables = true;
-    ProtectKernelModules = true;
-    ProtectKernelLogs = true;
-    ProtectControlGroups = true;
-    ProtectHostname = true;
-    LockPersonality = true;
-    RestrictAddressFamilies = ["AF_UNIX" "AF_INET" "AF_INET6"];
-  };
 }

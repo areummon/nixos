@@ -11,6 +11,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hyprland.url = "github:hyprwm/Hyprland";
+    # Per-model hardware defaults (ThinkPad P14s Gen 5 AMD); modules only, no packages
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Agent CLIs, tested against its own pinned nixpkgs-unstable; no follows so cache.numtide.com hits.
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Home-manager module only; the packages come from llm-agents

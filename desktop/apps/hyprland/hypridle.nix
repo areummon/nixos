@@ -11,7 +11,8 @@
       general = {
         lock_cmd = "pidof hyprlock || hyprlock";
         before_sleep_cmd = "loginctl lock-session";
-        after_sleep_cmd = "hyprctl dispatch dpms on";
+        # hyprctl dispatch takes Lua under the Lua config; `dpms off` is a syntax error there
+        after_sleep_cmd = "hyprctl dispatch 'hl.dsp.dpms({action = \"on\"})'";
       };
       listener = [
         {
@@ -28,13 +29,14 @@
         {
           # 5.5 mins
           timeout = 330;
-          on-timeout = "hyprctl dispatch dpms off";
-          on-resume = "hyprctl dispatch dpms on";
+          on-timeout = "hyprctl dispatch 'hl.dsp.dpms({action = \"off\"})'";
+          on-resume = "hyprctl dispatch 'hl.dsp.dpms({action = \"on\"})'";
         }
         {
-          # 30 mins
+          # 30 mins; waits while a coding agent is working (nixos/agent-awake.nix)
           timeout = 1800;
-          on-timeout = "systemctl suspend";
+          on-timeout = "systemctl --user start idle-suspend.service";
+          on-resume = "systemctl --user stop idle-suspend.service";
         }
       ];
     };

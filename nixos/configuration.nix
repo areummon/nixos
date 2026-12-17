@@ -7,6 +7,8 @@
 }: {
   imports = [
     ./hardware-configuration.nix
+    ./agent-awake.nix
+    inputs.nixos-hardware.nixosModules.lenovo-thinkpad-p14s-amd-gen5
     inputs.home-manager.nixosModules.home-manager
   ];
 
@@ -40,22 +42,64 @@
     };
     channel.enable = false;
 
-    # Weekly garbage collection. The age must be in days: nix-collect-garbage
-    # rejects "1w" and the whole run fails.
-    gc = {
+    # Store dedup on a timer instead of auto-optimise-store, which hard-links
+    # inside every build. Garbage collection is programs.nh.clean.
+    optimise = {
       automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 7d";
+      dates = ["weekly"];
     };
+  };
 
-    settings.auto-optimise-store = true;
+  # Rebuild with diffs (`nh os switch`) and cleanup that also drops stale
+  # direnv/result GC roots and home-manager generations
+  programs.nh = {
+    enable = true;
+    flake = "/home/moka/nixos-config";
+    clean = {
+      enable = true;
+      extraArgs = "--keep 5 --keep-since 7d";
+    };
   };
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 10;
+  # Each latest-kernel generation adds its own kernel+initrd to the 512M ESP
+  boot.loader.systemd-boot.configurationLimit = 5;
 
-  boot.initrd.luks.devices."luks-2a23b25c-f966-49a7-bd0b-fd56274e81f7".device = "/dev/disk/by-uuid/2a23b25c-f966-49a7-bd0b-fd56274e81f7";
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # nixos-hardware defaults not worth their cost here: amdgpu in initrd more
+  # than doubles it (firmware) for a native-resolution password prompt, and
+  # 32-bit mesa/llvm (~700 MiB) only serves Steam/Wine
+  hardware.amdgpu.initrd.enable = false;
+  hardware.graphics.enable32Bit = false;
+
+  # Suspend-then-hibernate: the encrypted swap partition holds the image
+  boot.resumeDevice = "/dev/mapper/luks-2a23b25c-f966-49a7-bd0b-fd56274e81f7";
+  systemd.sleep.settings.Sleep.HibernateDelaySec = "90min";
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend-then-hibernate";
+    HandleLidSwitchExternalPower = "suspend";
+  };
+
+  # Swap tuning for zram: swapping to compressed RAM is cheaper than dropping
+  # file cache, and readahead only wastes decompression
+  zramSwap = {
+    enable = true;
+    memoryPercent = 100;
+  };
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 180;
+    "vm.page-cluster" = 0;
+    "vm.watermark_boost_factor" = 0;
+    "vm.watermark_scale_factor" = 125;
+  };
+  # Under sustained memory pressure kill the worst app, not freeze the session
+  systemd.oomd.enableUserSlices = true;
+
+  # Claude Code's sandbox probes bubblewrap with a hardcoded /bin/true, and
+  # /bin is a symlink to /usr/bin
+  systemd.tmpfiles.rules = ["L+ /usr/bin/true - - - - ${pkgs.coreutils}/bin/true"];
 
   networking = {
     hostName = "nixos";
@@ -99,8 +143,8 @@
     description = "moka";
     extraGroups = ["networkmanager" "wheel"];
     shell = config.programs.zsh.package;
-    # Keeps the user manager, and so the Hermes gateway, running without a login
-    linger = true;
+    # Nothing needs the user manager without a login; false also clears the old setting
+    linger = false;
   };
   programs.zsh.enable = true;
 
@@ -157,7 +201,8 @@
     extraConfig.pipewire."pipewire" = {
       "context.properties" = {
         "default.clock.quantum" = 2048;
-        "default.clock.min-quantum" = 2048;
+        # Apps that ask for lower latency (calls, games) may go down to 1024
+        "default.clock.min-quantum" = 1024;
         "default.clock.max-quantum" = 2048;
       };
     };
@@ -173,9 +218,8 @@
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.login.enableGnomeKeyring = true;
 
-  # Weekly TRIM for the NVMe drive, and compressed RAM swap before disk swap
+  # Weekly TRIM for the NVMe drive (reaches it through LUKS via allowDiscards)
   services.fstrim.enable = true;
-  zramSwap.enable = true;
 
   security.pam.services.hyprlock = {};
 

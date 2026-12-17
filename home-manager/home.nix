@@ -5,7 +5,6 @@
   ...
 }: {
   imports = [
-    inputs.hyprland.homeManagerModules.default
     inputs.hermes-agent.homeManagerModules.default
     inputs.shotdrop.homeManagerModules.default
 
@@ -24,6 +23,8 @@
     brightnessctl
     bluez-tools
     btop
+    lazygit
+    hunk
     wl-clipboard
     # util
     zip

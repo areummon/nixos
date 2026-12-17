@@ -66,7 +66,12 @@ export default function (pi: ExtensionAPI) {
   let globalMem: OptMem | undefined;
 
   pi.on("session_start", async (_event, ctx) => {
-    await mem.start(ctx as ExtensionContext);
+    try {
+      await mem.start(ctx as ExtensionContext);
+    } catch (err) {
+      ctx.ui.notify(`${String((err as Error)?.message ?? err)}; this session runs without memory`, "warning");
+      return;
+    }
     publishSnapshot(mem);
     const cfg = mem.cfg;
     if (!cfg.globalMemoryDir) return;
@@ -161,6 +166,7 @@ export default function (pi: ExtensionAPI) {
   };
 
   pi.on("before_agent_start", async (event: any, ctx: ExtensionContext) => {
+    if (!mem.lock) return;
     reportFrom = undefined;
     turn = { upTo: mem.root.length };
     const guide = mem.cfg.replaceContext ? MASTER_PROMPT : MEMORY_GUIDE;
@@ -180,6 +186,8 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("context_with_system", async (event: any, ctx: ExtensionContext) => {
+    // Without the lock there is no view: keep Pi's own history.
+    if (!mem.lock) return;
     // A run started without prompt() (a pstack report arriving while idle)
     // skips before_agent_start: its view ends before its report.
     if (!turn) {
