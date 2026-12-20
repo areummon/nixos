@@ -99,7 +99,7 @@
     settings = {
       user = {
         name = "moka";
-        email = "areumm@proton.me";
+        email = "111480673+areummon@users.noreply.github.com";
       };
     };
   };
