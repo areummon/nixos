@@ -200,9 +200,9 @@
     pulse.enable = true;
     extraConfig.pipewire."pipewire" = {
       "context.properties" = {
-        "default.clock.quantum" = 2048;
-        # Apps that ask for lower latency (calls, games) may go down to 1024
-        "default.clock.min-quantum" = 1024;
+        "default.clock.quantum" = 1024;
+        # Calls and games may go down to 512 (~11 ms); smaller buffers risk crackling
+        "default.clock.min-quantum" = 512;
         "default.clock.max-quantum" = 2048;
       };
     };
