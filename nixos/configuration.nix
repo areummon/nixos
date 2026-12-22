@@ -200,9 +200,9 @@
     pulse.enable = true;
     extraConfig.pipewire."pipewire" = {
       "context.properties" = {
-        "default.clock.quantum" = 2048;
-        # Apps that ask for lower latency (calls, games) may go down to 1024
-        "default.clock.min-quantum" = 1024;
+        "default.clock.quantum" = 1024;
+        # Calls and games may go down to 512 (~11 ms); smaller buffers risk crackling
+        "default.clock.min-quantum" = 512;
         "default.clock.max-quantum" = 2048;
       };
     };
@@ -213,7 +213,7 @@
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
 
-  # Secret storage for libsecret users (VS Code, Obsidian, Proton VPN),
+  # Secret storage for libsecret users (Obsidian, Proton VPN),
   # unlocked with the login password on TTY login
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.login.enableGnomeKeyring = true;

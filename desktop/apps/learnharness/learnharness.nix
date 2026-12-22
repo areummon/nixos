@@ -1,10 +1,10 @@
 # LearnHarness AppImage; to update: bump version, set hash = "", rebuild, paste hash from error.
 {pkgs, ...}: let
   pname = "learnharness";
-  version = "0.7.0";
+  version = "0.9.3";
   src = pkgs.fetchurl {
     url = "https://github.com/amosblomqvist/learnharness/releases/download/v${version}/LearnHarness-${version}-x86_64.AppImage";
-    hash = "sha256-dyteBNOAy+inKnXb/yaa62pH9NRFJxGx2oBZqHIGdhM=";
+    hash = "sha256-iJwRAax6dotveQITTmVx9EjIIDgmb7hH/qlxtmFfJ6I=";
   };
   contents = pkgs.appimageTools.extract {inherit pname version src;};
 in {

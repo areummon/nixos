@@ -1,6 +1,6 @@
 # System
 
-The NixOS layer: systemd-boot with LUKS, flakes with binary caches and `nh` cleanup, NetworkManager (with OpenVPN), bluetooth, PipeWire (quantum 2048, min 1024), fcitx5 (Mozc, Hangul), caps-to-escape/ctrl, flatpak, podman (docker-compatible), gnome-keyring, zram, and suspend-then-hibernate. Home-manager runs as a NixOS module from here.
+The NixOS layer: systemd-boot with LUKS, flakes with binary caches and `nh` cleanup, NetworkManager (with OpenVPN), bluetooth, PipeWire (quantum 1024, min 512), fcitx5 (Mozc, Hangul), caps-to-escape/ctrl, flatpak, podman (docker-compatible), gnome-keyring, zram, and suspend-then-hibernate. Home-manager runs as a NixOS module from here.
 
 Owner: `nixos/configuration.nix`. Hardware and disks: `nixos/hardware-configuration.nix` (generated, plus `allowDiscards`), with the nixos-hardware `lenovo-thinkpad-p14s-amd-gen5` profile. Agent-aware idle suspend: `nixos/agent-awake.nix`. Overlays: `overlays/default.nix`. Inputs and pins: `flake.nix`, `flake.lock`.
 
@@ -11,7 +11,7 @@ Owner: `nixos/configuration.nix`. Hardware and disks: `nixos/hardware-configurat
 - `power`: `boot.resumeDevice` on the swap LUKS mapping, `HibernateDelaySec=90min`, lid on battery does suspend-then-hibernate, lid on AC plain suspend. zram at 100% with `vm.swappiness=180`, oomd on user slices.
 - `agent-awake`: Claude Code hooks from `/etc/claude-code/managed-settings.d/50-agent-busy.json` keep a marker per working session in `$XDG_RUNTIME_DIR/agent-busy/` (`agent-busy start|stop|check`). hypridle's 30-minute step starts the `idle-suspend` user service, which waits while `agent-busy check` succeeds (unless on battery at 15% or less), then runs `systemctl suspend-then-hibernate`. Dim, lock, and screen-off are unchanged, and the lid ignores it.
 - `network`: NetworkManager with nameservers 1.1.1.1/8.8.8.8 and the openvpn plugin. The firewall is on (NixOS default) with no port open. Bluetooth is on at boot.
-- `audio`: PipeWire with alsa/pulse, default and max quantum 2048, min 1024. `configure-sound-leds` turns off the mic LED when the sysfs path is writable.
+- `audio`: PipeWire with alsa/pulse, default quantum 1024, min 512, max 2048. `configure-sound-leds` turns off the mic LED when the sysfs path is writable.
 - `input`: fcitx5 for Wayland (Mozc, Hangul, GTK addon), `us` X11 layout, interception-tools caps2esc (`caps2esc -m 0`).
 - `virt`: podman (`dockerCompat`), distrobox.
 - `desktop-services`: gvfs, power-profiles-daemon, upower, gnome-keyring with PAM, fwupd, flatpak, fstrim, zram ahead of the disk swap device from `hardware-configuration.nix`.
