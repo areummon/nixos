@@ -7,7 +7,6 @@
     ./neovim/neovim.nix
     ./zellij/zellij.nix
     ./fd/fd.nix
-    ./vscode/vscode.nix
     ./mpv/mpv.nix
     ./waybar/waybar.nix
     ./agents

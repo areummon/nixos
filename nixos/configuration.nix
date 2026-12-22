@@ -213,7 +213,7 @@
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
 
-  # Secret storage for libsecret users (VS Code, Obsidian, Proton VPN),
+  # Secret storage for libsecret users (Obsidian, Proton VPN),
   # unlocked with the login password on TTY login
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.login.enableGnomeKeyring = true;

@@ -1,15 +1,14 @@
 # Desktop apps
 
-Firefox (profile `moka` with forced search engines, privacy and telemetry prefs, a fixed toolbar, and browserpass), VS Code (extensions stay mutable), mpv (SDR tone-mapping for HDR video), LearnHarness (a pinned upstream AppImage), ShotDrop (sends screenshots to the iPad), and apps installed with no module config.
+Firefox (profile `moka` with forced search engines, privacy and telemetry prefs, a fixed toolbar, and browserpass), mpv (SDR tone-mapping for HDR video), LearnHarness (a pinned upstream AppImage), ShotDrop (sends screenshots to the iPad), and apps installed with no module config.
 
-Owners: `desktop/apps/firefox/firefox.nix`, `desktop/apps/vscode/vscode.nix`, `desktop/apps/mpv/mpv.nix`, `desktop/apps/learnharness/learnharness.nix`, imported from `desktop/apps/default.nix`. ShotDrop (`services.shotdrop`, module from the `shotdrop` flake input) and the plain packages are in `home-manager/home.nix`.
+Owners: `desktop/apps/firefox/firefox.nix`, `desktop/apps/mpv/mpv.nix`, `desktop/apps/learnharness/learnharness.nix`, imported from `desktop/apps/default.nix`. ShotDrop (`services.shotdrop`, module from the `shotdrop` flake input) and the plain packages are in `home-manager/home.nix`.
 
 ## Sub-features
 
 - `firefox-profile`: `programs.firefox` with `configPath` under XDG, so the profile lives at `~/.config/mozilla/firefox/moka/` (`user.js`, `search.json.mozlz4`) with `~/.config/mozilla/firefox/profiles.ini`, not under `~/.mozilla`. Search is forced: Google by default, DuckDuckGo in private windows, Bing hidden. `user.js` holds the startup, new-tab, telemetry, and `browser.uiCustomization.state` toolbar prefs.
 - `firefox-browserpass`: `programs.browserpass` writes `~/.mozilla/native-messaging-hosts/com.github.browserpass.native.json`. `browsers` is left at its default, so LibreWolf, Brave, Chrome, Chromium, and Vivaldi get the same host file in their own config dirs.
 - `firefox-mime`: Home Manager writes `~/.config/mimeapps.list` (`xdg.mimeApps.enable`, in `firefox.nix`). It maps `text/html`, `text/xml`, `x-scheme-handler/http`, and `x-scheme-handler/https` to `firefox.desktop`, PNG and JPEG to gThumb, and `x-scheme-handler/claude-cli` to Claude Code's URL handler.
-- `vscode`: `programs.vscode` with `mutableExtensionsDir = true` and extension update checks on. The only generated file is `~/.vscode/extensions/.extensions-immutable.json`.
 - `mpv`: `~/.config/mpv/mpv.conf` sets `tone-mapping=bt.2390`, `target-prim=bt.709`, `target-trc=bt.1886`, `hdr-compute-peak=no`, and `video-output-levels=full`. Home-manager writes each value length-prefixed, as `tone-mapping=%7%bt.2390`, so grep for the key, not the literal `key=value`.
 - `learnharness`: `appimageTools.wrapType2` over the GitHub release AppImage (version and hash pinned in the file). The AppImage's `.desktop` file is installed as `learnharness.desktop` with `Exec=AppRun` rewritten to `learnharness`, plus its icons.
 - `shotdrop`: `shotdrop.service` (`shotdrop daemon`) watches `~/Pictures/Screenshots`, where `HYPRSHOT_DIR` puts SUPER+SHIFT+A captures, and arms each new image for 20 seconds. SUPER+SHIFT+I (`shotdrop trigger`) sends the armed image over LocalSend to the device in `localsend.target_name`. The web receiver is off. Settings land in `~/.config/shotdrop/config.toml`.
@@ -31,7 +30,6 @@ Preconditions: `$V build` after the edit.
 - **browserpass.** Run `$V ls .mozilla/native-messaging-hosts`.
 - **Mime defaults.** Run `$V diff-live .config/mimeapps.list`. To see how the build resolves, copy the built file into a scratch dir `D` and run `XDG_CONFIG_HOME=$D xdg-mime query default x-scheme-handler/https`, which gives `firefox.desktop`.
 - **mpv.** Run `$V diff-live .config/mpv/mpv.conf`.
-- **VS Code.** Run `$V eval home-manager.users.moka.programs.vscode.mutableExtensionsDir`, which gives `true`.
 - **LearnHarness.** With `B="$(cat $($V run)/toplevel.path)/etc/profiles/per-user/moka"`, run `grep ^Exec $B/share/applications/learnharness.desktop`, which gives `Exec=learnharness --no-sandbox %U`. A version bump shows in `$($V run)/closure-diff.txt`.
 - **ShotDrop.** Run `$V diff-live .config/shotdrop/config.toml`, `$V file .config/systemd/user/shotdrop.service | grep ExecStart` (ends in `shotdrop daemon`), and `$V file .config/hypr/hyprland.lua | grep 'shotdrop trigger'` (one line).
 - **Plain packages.** With the same `B`, run `command ls $B/bin | grep -xE 'anki|obsidian|zathura|sioyek|protonvpn-app|btop|rclone'`, which lists all seven.

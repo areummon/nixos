@@ -17,7 +17,7 @@ desktop/apps/agents/            AI agents: claude (code + desktop), pi (+ pi-ext
 desktop/apps/hyprland/          hyprland.nix (Lua config: binds, rules), hypridle, hyprlock, hyprpaper, hyprsunset, session daemons
 desktop/apps/waybar/            bar + scripts/ (backlight, bluetooth, network, power, volume)
 desktop/apps/wofi/              launcher (SUPER+R) and clipboard picker
-desktop/apps/{kitty,neovim,zellij,firefox,vscode,mpv,fd,learnharness}/   single-app modules
+desktop/apps/{kitty,neovim,zellij,firefox,mpv,fd,learnharness}/   single-app modules
 desktop/theme/theme.nix         GTK/dconf dark theme, Papirus icons, McMojave cursor
 overlays/default.nix            pkgs.stable and pkgs.llm-agents come from here
 ```
@@ -51,7 +51,7 @@ Each feature file has an H1, one paragraph, then exactly these H2s in order: `Su
 - [Pi coding agent](./agents-pi.md): Pi settings, permission policy, the gondolin VM sandbox and its host `nix` tool, the hashline, diagnostics, stream-rules and advisor extensions, the pstack sheet, and the optmem extension.
 - [Hermes agent](./agents-hermes.md): the CLI and its settings, the desktop app, the OptMem memory provider, and the local browser.
 - [Coding agents and global rules](./agents-coding.md): Claude Code and Claude Desktop (keyring wrapper), OpenCode (and `opencode-sandboxed`), Herdr, Antigravity CLI, `~/AGENTS.md`, plus the dormant Codex profile.
-- [Desktop apps](./desktop-apps.md): Firefox profile and browserpass, VS Code, mpv, LearnHarness, ShotDrop.
+- [Desktop apps](./desktop-apps.md): Firefox profile and browserpass, mpv, LearnHarness, ShotDrop.
 - [Hyprland desktop](./desktop-hyprland.md): keybinds, idle/lock, wallpaper, waybar, wofi, notifications, clipboard.
 - [Shell and terminal](./shell-terminal.md): zsh, starship, kitty, zellij, neovim (LazyVim).
 - [System](./system.md): boot, nix settings, power and agent-aware suspend, networking, audio, input methods, caps2esc, virtualisation.
