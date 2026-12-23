@@ -90,8 +90,10 @@ case "$cmd" in
     [ $# -eq 1 ] || { usage; exit 2; }
     run=$(run_dir)
     rel=${1#./}
+    p="$(cat "$run/home-files.path")/$rel"
+    [ -e "$p" ] || { echo "not in built home files: $1" >&2; exit 1; }
     slug=$(echo "$rel" | tr '/' '_')
-    if diff -u "$HOME/$rel" "$(cat "$run/home-files.path")/$rel" >"$run/diff-live_$slug.patch"; then
+    if diff -uN "$HOME/$rel" "$p" >"$run/diff-live_$slug.patch"; then
       echo "identical: ~/$rel matches the build"
     else
       cat "$run/diff-live_$slug.patch"

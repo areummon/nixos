@@ -13,7 +13,7 @@ home-manager/home.nix           user: packages, session vars, portals, git, dire
 desktop/default.nix             -> shell/, apps/, theme/theme.nix
 desktop/shell/                  zsh.nix (aliases, fzf, eza, zoxide), starship.nix
 desktop/apps/default.nix        list of every app module; add new apps here
-desktop/apps/agents/            AI agents: claude (code + desktop), pi (+ pi-extensions/), hermes (CLI + desktop; hermes-plugins/), opencode, herdr, codex (dormant), AGENTS.md
+desktop/apps/agents/            AI agents: claude (code + desktop), omp, hermes (CLI + desktop; hermes-plugins/), opencode, herdr, AGENTS.md
 desktop/apps/hyprland/          hyprland.nix (Lua config: binds, rules), hypridle, hyprlock, hyprpaper, hyprsunset, session daemons
 desktop/apps/waybar/            bar + scripts/ (backlight, bluetooth, network, power, volume)
 desktop/apps/wofi/              launcher (SUPER+R) and clipboard picker
@@ -22,7 +22,7 @@ desktop/theme/theme.nix         GTK/dconf dark theme, Papirus icons, McMojave cu
 overlays/default.nix            pkgs.stable and pkgs.llm-agents come from here
 ```
 
-Package-set conventions: most packages come from `pkgs.*` (nixos-unstable), a pinned few from `pkgs.stable.*` (see system.md), and the agent CLIs (claude-code, claude-desktop, antigravity-cli, codex, opencode, pi, herdr-core, herdr-app, hermes-agent, hermes-desktop) from `pkgs.llm-agents.*`, and system/home share one nixpkgs (`useGlobalPkgs`). Agents and the desktop are all home-manager modules, so their options live under `home-manager.users.moka.*` when you `$V eval`.
+Package-set conventions: most packages come from `pkgs.*` (nixos-unstable), a pinned few from `pkgs.stable.*` (see system.md), and the agent CLIs (claude-code, claude-desktop, antigravity-cli, opencode, omp, herdr-core, herdr-app, hermes-agent, hermes-desktop) from `pkgs.llm-agents.*`, and system/home share one nixpkgs (`useGlobalPkgs`). Agents and the desktop are all home-manager modules, so their options live under `home-manager.users.moka.*` when you `$V eval`.
 
 ## Baseline preconditions
 
@@ -48,9 +48,8 @@ Each feature file has an H1, one paragraph, then exactly these H2s in order: `Su
 
 ## Features
 
-- [Pi coding agent](./agents-pi.md): Pi settings, permission policy, the gondolin VM sandbox and its host `nix` tool, the hashline, diagnostics, stream-rules and advisor extensions, the pstack sheet, and the optmem extension.
 - [Hermes agent](./agents-hermes.md): the CLI and its settings, the desktop app, the OptMem memory provider, and the local browser.
-- [Coding agents and global rules](./agents-coding.md): Claude Code and Claude Desktop (keyring wrapper), OpenCode (and `opencode-sandboxed`), Herdr, Antigravity CLI, `~/AGENTS.md`, plus the dormant Codex profile.
+- [Coding agents and global rules](./agents-coding.md): Claude Code and Claude Desktop (keyring wrapper), OpenCode, omp, Herdr, Antigravity CLI, `~/AGENTS.md`.
 - [Desktop apps](./desktop-apps.md): Firefox profile and browserpass, mpv, LearnHarness, ShotDrop.
 - [Hyprland desktop](./desktop-hyprland.md): keybinds, idle/lock, wallpaper, waybar, wofi, notifications, clipboard.
 - [Shell and terminal](./shell-terminal.md): zsh, starship, kitty, zellij, neovim (LazyVim).

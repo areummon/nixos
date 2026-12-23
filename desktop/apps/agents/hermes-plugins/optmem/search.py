@@ -3,7 +3,6 @@
 Ported from upstream's ``memo find`` (VictorTaelin/OptMem PR 18): case and accents are ignored,
 and each word also matches by its stem, its first five letters after a plural ``s`` goes, so
 ``memories`` finds ``memory``; the exact word ranks above another form of it.
-pi-extensions/optmem/search.ts is the same algorithm; keep the two in step.
 """
 
 from __future__ import annotations

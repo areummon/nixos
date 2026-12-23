@@ -5,7 +5,6 @@ would stay forever. Unlike upstream's ``memo note``, which refuses the write, th
 every message, so the key is replaced instead and the rest of the message kept. The shapes are
 upstream's (VictorTaelin/OptMem PR 18, from gitleaks' default rules): only shapes that are
 hardly ever anything else, since a miss costs a leak and a false alarm only a word.
-pi-extensions/optmem/redact.ts holds the same patterns; keep the two in step.
 """
 
 from __future__ import annotations

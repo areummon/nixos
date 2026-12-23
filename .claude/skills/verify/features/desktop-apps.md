@@ -17,7 +17,7 @@ Owners: `desktop/apps/firefox/firefox.nix`, `desktop/apps/mpv/mpv.nix`, `desktop
 ## How to get to it (user POV)
 
 - SUPER+SHIFT+F opens Firefox (see `desktop-hyprland.md`). The search bar and toolbar match the profile.
-- Run `code` or `mpv <file>`.
+- Run `mpv <file>`.
 - Open LearnHarness from the launcher, or run `learnharness`.
 - Take a screenshot with SUPER+SHIFT+A, then press SUPER+SHIFT+I within 20 seconds to send it to the iPad.
 
@@ -39,4 +39,4 @@ Preconditions: `$V build` after the edit.
 - Every default belongs in `firefox.nix`: a type with no entry falls to whichever app registered last, which for `http` and `https` is the Brave flatpak. An app that runs `xdg-mime default` (Claude Code does, for `claude-cli`) replaces the link with a plain file; `force = true` lets the next switch put the link back instead of failing, and the change is lost unless it's added to `firefox.nix`.
 - Never run `shotdrop trigger` as a test: it sends a real screenshot to the iPad. The firewall has no port open for it, because the laptop only sends.
 - To bump LearnHarness, change `version`, set `hash = ""`, build, and paste the hash from the error. The build fetches from GitHub.
-- `$V diff-live .mozilla/firefox/...` fails with "No such file": the profile is under `.config/mozilla`. Only the browserpass host stays in `~/.mozilla`.
+- `$V diff-live .mozilla/firefox/...` fails with `not in built home files`: the profile is under `.config/mozilla`. Only the browserpass host stays in `~/.mozilla`.

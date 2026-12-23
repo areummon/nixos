@@ -28,9 +28,10 @@ Preconditions: `$V build` after the edit.
 - **zsh.** Run `$V diff-live .zshrc`. Then `zsh -n "$(cat $($V run)/home-files.path)/.zshrc"` exits 0, which is a syntax check only.
 - **Login hook.** Run `$V diff-live .zprofile`.
 - **Prompt.** Run `$V diff-live .config/starship.toml`.
-- **kitty.** Run `$V diff-live .config/kitty/kitty.conf`.
+- **kitty.** Run `$V diff-live .config/kitty/kitty.conf`. For a theme change, `test -f "$(sed -n 's/^include //p' "$(cat $($V run)/home-files.path)/.config/kitty/kitty.conf")"` exits 0 when the theme exists.
 - **fd ignore.** Run `$V diff-live .config/fd/ignore`.
-- **zellij.** Run `ZELLIJ_CONFIG_DIR=$(cat $($V run)/home-files.path)/.config/zellij zellij setup --check | grep 'CONFIG FILE'`, which ends in `Well defined.`, and `$V diff-live .config/zellij/layouts/claude.kdl`.
+- **zellij.** Run `ZELLIJ_CONFIG_DIR=$(cat $($V run)/home-files.path)/.config/zellij zellij setup --check | grep 'CONFIG FILE'`, which ends in `Well defined.`, and `$V diff-live` on `.config/zellij/layouts/claude.kdl`, `layouts/agy.kdl` and `themes/everforest-dark-hard.kdl`.
+- **git, gh and direnv.** Run `$V diff-live .config/git/config` (identity, and `gh auth git-credential` as the credential helper) and `$V diff-live .config/direnv/lib/hm-nix-direnv.sh`.
 - **neovim Lua.** Run `$V ls .config/nvim`, which lists `init.lua` and `lua/plugins/nixos.lua`, then `$V diff-live` on each.
 - **neovim loads.** Run the built config on a scratch copy of the plugins (about 125 MB), so nothing touches the real nvim state and git can't reach the network:
 
@@ -54,4 +55,4 @@ Preconditions: `$V build` after the edit.
 - The plugins lazy.nvim clones, their lockfile (`~/.local/share/nvim/lazy-lock.json`), and `:LazyExtras` choices aren't in the closure, so a build can't prove a plugin version, and a first launch needs the network.
 - `ls` is aliased to `eza`, so `ls -l` flags behave differently in scripts run from an interactive zsh. Use `stat` or `command ls`.
 - `font.name = "MesloLG"` matches no installed family (they're `MesloLGS Nerd Font` and its siblings), so kitty draws DejaVu Sans Mono through fontconfig's fallback. To see what a running kitty really loaded, run `grep -oE '/[^ ]+\.(ttf|otf|ttc)$' /proc/$(pgrep -o -x .kitty-wrapped)/maps | sort -u`.
-- kitty's theme is checked by the `checkKittyTheme` activation step, which runs at switch time, not build time. A misspelled `themeFile` builds fine, so report a theme change as unverified until after the switch.
+- kitty's theme is checked by the `checkKittyTheme` activation step, which runs at switch time, not build time. A misspelled `themeFile` builds fine, so check the included path with the kitty step above.

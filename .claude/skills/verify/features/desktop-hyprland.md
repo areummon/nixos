@@ -28,7 +28,8 @@ Preconditions: `$V build` after the edit.
 - **Waybar.** Run `$V diff-live .config/waybar/config` and `.config/waybar/style.css`. Scripts are under `.config/waybar/scripts/`.
 - **Session units.** Run `$V file .config/systemd/user/swaync.service`. Then `$V ls .config/systemd/user/graphical-session.target.wants` lists each daemon.
 - **Theme and lock PAM.** Run `$V eval home-manager.users.moka.dconf.settings 's: s."org/gnome/desktop/interface"'` and `$V eval security.pam.services 'p: p ? hyprlock'` (`true`).
-- **wofi.** Run `$V diff-live .config/wofi/config`.
+- **wofi.** Run `$V diff-live .config/wofi/config` and `.config/wofi/style.css`.
+- **Portals.** Run `$V file .config/xdg-desktop-portal/hyprland-portals.conf`, which gives `default=hyprland;gtk`.
 - **Notification CSS.** Run `$V diff-live .config/swaync/style.css`.
 - **Runtime (post-switch).** Run `hyprctl reload` or log in again, then `hyprctl binds` and `systemctl --user status waybar`. The user does this after switching.
 
