@@ -32,6 +32,9 @@
     unzip
     bat
     pstree
+    ripgrep
+    nodejs # npx ctx7 and the Claude Code plugin hooks
+    python3 # omp's Python eval
     rclone
     zathura
     sioyek
