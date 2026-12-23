@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify changes to moka's NixOS + home-manager flake (Hyprland desktop, zsh/kitty/neovim, Claude/Pi/Hermes/OpenCode agents, system services) by building the real system closure and inspecting the generated files and units, without switching. Use after editing any .nix file here, to prove a config change produces the intended file/unit, or to find which module owns a feature (see features/README.md).
+description: Verify changes to moka's NixOS + home-manager flake (Hyprland desktop, zsh/kitty/neovim, Claude/omp/Hermes/OpenCode agents, system services) by building the real system closure and inspecting the generated files and units, without switching. Use after editing any .nix file here, to prove a config change produces the intended file/unit, or to find which module owns a feature (see features/README.md).
 ---
 
 # Verify the nixos-config flake
@@ -39,7 +39,7 @@ Run it first, and again whenever an eval or build fails strangely:
 $V doctor
 ```
 
-It checks the repo root, host name, nix version, the current system path, and untracked files, then evaluates the toplevel drvPath. `eval: ok` means the config evaluates. A `WARN untracked` list matters: **flakes only see git-tracked files.** A new file a module references fails with `path ... does not exist`, and a new file inside a directory the config sources, such as `pi-extensions/optmem/`, is silently left out of the build. Fix it with `git add -N <file>`, which marks the file without staging its content.
+It checks the repo root, host name, nix version, the current system path, and untracked files, then evaluates the toplevel drvPath. `eval: ok` means the config evaluates. A `WARN untracked` list matters: **flakes only see git-tracked files.** A new file a module references fails with `path ... does not exist`, and a new file inside a directory the config sources, such as `hermes-plugins/optmem/`, is silently left out of the build. Fix it with `git add -N <file>`, which marks the file without staging its content.
 
 ## Drive
 
@@ -48,7 +48,7 @@ After `$V build`, every command reads that run:
 | Goal | Command |
 |---|---|
 | See a generated home file | `$V file .config/hypr/hyprland.lua` |
-| Prove an edit changes the live file | `$V diff-live .pi/agent/settings.json` |
+| Prove an edit changes the live file | `$V diff-live .config/opencode/opencode.json` |
 | List generated files under a dir | `$V ls .config/systemd/user` |
 | Read any evaluated option | `$V eval home-manager.users.moka.programs.opencode.settings` |
 | Read a NixOS option | `$V eval services.pipewire.extraConfig.pipewire` |
@@ -56,7 +56,7 @@ After `$V build`, every command reads that run:
 | Validate Hyprland config | `$V hypr-check` (runs the built Hyprland's `--verify-config`; prints `config ok`, or the Lua error and exit 1) |
 | Check formatting | `nix fmt -- --check <file.nix>` (alejandra) |
 
-Paths for `file`/`diff-live`/`ls` are relative to `$HOME`. User systemd units live at `.config/systemd/user/<name>.service|.timer`. Files that activation writes don't appear in home files: `~/.hermes/config.yaml` is one. Read its Nix side with `$V eval home-manager.users.moka.services.hermes-agent.settings`.
+Paths for `file`/`diff-live`/`ls` are relative to `$HOME`. `file` and `diff-live` exit 1 when the build has no such file; `diff-live` shows a file that is not live yet as all added lines. User systemd units live at `.config/systemd/user/<name>.service|.timer`. Files that activation writes don't appear in home files: `~/.hermes/config.yaml` is one. Read its Nix side with `$V eval home-manager.users.moka.services.hermes-agent.settings`.
 
 ## Evidence
 
@@ -72,7 +72,7 @@ Proof standard:
 - For a unit or timer, show the built unit file with the expected `ExecStart`/`OnCalendar`.
 - For a Hyprland edit, also pass `hypr-check`.
 - Behavior that only exists after activation, like a keybind firing, a service running, or a timer firing, is out of reach without switching. Report it as **not verified: needs `sudo nixos-rebuild switch --flake .#nixos`** and let the user switch. Never run `switch`, `boot`, `test`, `dry-activate`, `home-manager switch`, `nh os switch`, or the `update` zsh alias yourself.
-- Never test by running `hermes` on the real `~/.hermes`, starting one of its units, or running `pi`. They call paid model APIs and write to the user's memory stores. Use the test suites and scratch homes in the feature files.
+- Never test by running `hermes` on the real `~/.hermes`, starting one of its units, or running `omp`. They call paid model APIs and write to the user's memory stores. Use the test suites and scratch homes in the feature files.
 
 ## Cleanup
 
