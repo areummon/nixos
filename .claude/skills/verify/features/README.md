@@ -53,4 +53,4 @@ Each feature file has an H1, one paragraph, then exactly these H2s in order: `Su
 - [Desktop apps](./desktop-apps.md): Firefox profile and browserpass, mpv, LearnHarness, ShotDrop.
 - [Hyprland desktop](./desktop-hyprland.md): keybinds, idle/lock, wallpaper, waybar, wofi, notifications, clipboard.
 - [Shell and terminal](./shell-terminal.md): zsh, starship, kitty, zellij, neovim (LazyVim).
-- [System](./system.md): boot, nix settings, power and agent-aware suspend, networking, audio, input methods, caps2esc, virtualisation.
+- [System](./system.md): boot, nix settings, power, networking, audio, input methods, caps2esc, virtualisation.
