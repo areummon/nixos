@@ -68,7 +68,7 @@ in {
       "${config.home.homeDirectory}/.secrets/openrouter.env"
     ];
     settings = {
-      model.default = "claude-opus-5-5";
+      model.default = "claude-opus-5-6";
       model.provider = "anthropic";
       # One chat that never ends (hermes-plugins/optmem), next to the built-in MEMORY.md / USER.md.
       memory.provider = "optmem";
