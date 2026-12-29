@@ -7,7 +7,6 @@
 }: {
   imports = [
     ./hardware-configuration.nix
-    ./agent-awake.nix
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-p14s-amd-gen5
     inputs.home-manager.nixosModules.home-manager
   ];
